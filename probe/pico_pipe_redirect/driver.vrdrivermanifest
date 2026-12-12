@@ -1,0 +1,9 @@
+{
+  "alwaysActivate": true,
+  "name": "pico_pipe_redirect",
+  "resourceOnly": false,
+  "redirectsDisplay": true,
+  "hmd_presence": [
+    "*.*"
+  ]
+}

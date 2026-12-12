@@ -1,0 +1,5 @@
+{
+  "driver_pico_pipe_redirect": {
+    "loadPriority": 2000
+  }
+}

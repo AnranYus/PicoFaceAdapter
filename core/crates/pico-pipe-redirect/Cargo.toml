@@ -1,0 +1,18 @@
+[package]
+name = "pico-pipe-redirect"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "driver_pico_pipe_redirect"
+crate-type = ["cdylib"]
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Threading",
+] }

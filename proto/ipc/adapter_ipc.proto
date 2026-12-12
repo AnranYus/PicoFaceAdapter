@@ -1,0 +1,463 @@
+syntax = "proto3";
+
+package pico_adapter.ipc;
+
+option csharp_namespace = "PicoFaceAdapter.Ipc.Proto";
+
+message IpcEnvelope {
+  uint64 request_id = 1;
+  oneof body {
+    Request request = 2;
+    Response response = 3;
+    ServerEvent event = 4;
+  }
+}
+
+message Request {
+  oneof payload {
+    GetDaemonStatusReq get_daemon_status = 1;
+    GetChannelCatalogReq get_channel_catalog = 2;
+    SetTrackingEnabledReq set_tracking_enabled = 3;
+
+    ListProfilesReq list_profiles = 10;
+    GetProfileReq get_profile = 11;
+    SaveProfileReq save_profile = 12;
+    DeleteProfileReq delete_profile = 13;
+    SetActiveProfileReq set_active_profile = 14;
+    PatchTuningLayerReq patch_tuning_layer = 15;
+    PatchEyeTuningReq patch_eye_tuning = 16;
+    SetSymmetryLinkReq set_symmetry_link = 17;
+    ImportProfileJsonReq import_profile_json = 18;
+    ExportProfileJsonReq export_profile_json = 19;
+
+    ListAvatarBindingsReq list_avatar_bindings = 20;
+    SetAvatarBindingReq set_avatar_binding = 21;
+
+    CalibrateGazeZeroReq calibrate_gaze_zero = 30;
+    ResetGazeZeroReq reset_gaze_zero = 31;
+    PupilCalibrationReq pupil_calibration = 32;
+
+    GetAppSettingsReq get_app_settings = 40;
+    SaveAppSettingsReq save_app_settings = 41;
+    GetOscDiagnosticsReq get_osc_diagnostics = 42;
+
+    DriverActionReq driver_action = 50;
+    SetTelemetrySubscriptionReq set_telemetry_subscription = 60;
+    ShutdownDaemonReq shutdown_daemon = 70;
+  }
+}
+
+message Response {
+  bool ok = 1;
+  string error_code = 2;
+  string error_message = 3;
+
+  oneof payload {
+    DaemonStatus daemon_status = 10;
+    ChannelCatalog channel_catalog = 11;
+    ProfileList profile_list = 12;
+    ProfileData profile_data = 13;
+    ExportProfileJsonResp export_profile_json = 14;
+    AvatarBindingList avatar_binding_list = 15;
+    AppSettingsData app_settings = 16;
+    OscDiagnostics osc_diagnostics = 17;
+    DriverStatusInfo driver_status = 18;
+    EmptyResp empty = 19;
+  }
+}
+
+message EmptyResp {}
+
+message ServerEvent {
+  oneof payload {
+    TelemetryFrame telemetry = 1;
+    StateChangedEvent state_changed = 2;
+  }
+}
+
+enum StateChangeKind {
+  STATE_CHANGE_UNSPECIFIED = 0;
+  STATE_CHANGE_STEAMVR = 1;
+  STATE_CHANGE_PICO_UDP = 2;
+  STATE_CHANGE_VRCHAT_AVATAR = 3;
+  STATE_CHANGE_PROFILE = 4;
+  STATE_CHANGE_DRIVER = 5;
+  STATE_CHANGE_TRACKING = 6;
+  STATE_CHANGE_WARNING = 7;
+}
+
+message StateChangedEvent {
+  StateChangeKind kind = 1;
+  string message = 2;
+  DaemonStatus status = 3;
+}
+
+message GetDaemonStatusReq {}
+message GetChannelCatalogReq {}
+
+message SetTrackingEnabledReq {
+  bool enabled = 1;
+}
+
+enum ActiveGazeSourceKind {
+  ACTIVE_GAZE_NONE = 0;
+  ACTIVE_GAZE_NATIVE_3D = 1;
+  ACTIVE_GAZE_UDP_29765 = 2;
+}
+
+enum TuningScope {
+  TUNING_SCOPE_GLOBAL = 0;
+  TUNING_SCOPE_REGION = 1;
+  TUNING_SCOPE_CHANNEL = 2;
+}
+
+enum GazeSourceMode {
+  GAZE_SOURCE_AUTO = 0;
+  GAZE_SOURCE_NATIVE_ONLY = 1;
+  GAZE_SOURCE_UDP_ONLY = 2;
+}
+
+enum GazeSyncMode {
+  GAZE_SYNC_INDEPENDENT = 0;
+  GAZE_SYNC_SOFT = 1;
+  GAZE_SYNC_HARD = 2;
+}
+
+enum PupilMappingMode {
+  PUPIL_AUTO_CALIBRATE = 0;
+  PUPIL_MANUAL_RANGE = 1;
+  PUPIL_FIXED_OVERRIDE = 2;
+  PUPIL_BIAS_SCALE = 3;
+}
+
+enum EyelidSourceMode {
+  EYELID_UDP_ONLY = 0;
+  EYELID_NATIVE_ONLY = 1;
+  EYELID_BLENDED = 2;
+}
+
+enum CurveType {
+  CURVE_LINEAR = 0;
+  CURVE_GAMMA = 1;
+  CURVE_S_CURVE = 2;
+}
+
+enum FaceRegion {
+  REGION_EYES = 0;
+  REGION_BROWS = 1;
+  REGION_CHEEKS = 2;
+  REGION_NOSE = 3;
+  REGION_MOUTH = 4;
+  REGION_JAW = 5;
+  REGION_TONGUE = 6;
+}
+
+message DaemonStatus {
+  string version = 1;
+  bool tracking_enabled = 2;
+  uint64 uptime_secs = 3;
+
+  bool pico_udp_active = 10;
+  float pico_udp_hz = 11;
+  string pico_udp_error = 12;
+
+  bool steamvr_connected = 20;
+  bool native_eye_active = 21;
+  float native_eye_hz = 22;
+  ActiveGazeSourceKind active_gaze_source = 23;
+
+  float ipd_hardware_mm = 30;
+  float ipd_live_mm = 31;
+
+  bool vrchat_connected = 40;
+  string vrchat_osc_endpoint = 41;
+  string current_avatar_id = 42;
+  uint32 matched_float_params = 43;
+  uint32 matched_binary_params = 44;
+  float osc_tx_hz = 45;
+
+  string active_profile_id = 50;
+  string active_profile_name = 51;
+  DriverStatusInfo driver_status = 52;
+}
+
+message ChannelDescriptor {
+  uint32 id = 1;
+  string name = 2;
+  string osc_v2_name = 3;
+  FaceRegion region = 4;
+  bool bipolar = 5;
+  int32 symmetry_pair_id = 6;
+}
+
+message RawBlendshapeDescriptor {
+  uint32 index = 1;
+  string name = 2;
+  bool is_viseme = 3;
+}
+
+message ChannelCatalog {
+  repeated ChannelDescriptor unified_channels = 1;
+  repeated RawBlendshapeDescriptor pico_raw_channels = 2;
+}
+
+message CurveConfig {
+  CurveType curve_type = 1;
+  float gamma = 2;
+  float s_strength = 3;
+}
+
+message OneEuroConfig {
+  bool enabled = 1;
+  float min_cutoff = 2;
+  float beta = 3;
+  float d_cutoff = 4;
+}
+
+message TuningLayer {
+  bool override_enabled = 1;
+  float deadzone = 2;
+  float gain = 3;
+  float offset = 4;
+  float clamp_min = 5;
+  float clamp_max = 6;
+  CurveConfig curve = 7;
+  OneEuroConfig smoothing = 8;
+}
+
+message RegionTuningEntry {
+  FaceRegion region = 1;
+  TuningLayer layer = 2;
+}
+
+message ChannelTuningEntry {
+  uint32 channel_id = 1;
+  TuningLayer layer = 2;
+}
+
+message EyeTuningData {
+  GazeSourceMode source_mode = 1;
+  float horizontal_fov_deg = 2;
+  float vertical_fov_deg = 3;
+  float yaw_gain = 4;
+  float pitch_gain = 5;
+  bool invert_x = 6;
+  bool invert_y = 7;
+
+  float zero_yaw_offset_rad = 8;
+  float zero_pitch_offset_rad = 9;
+
+  GazeSyncMode sync_mode = 10;
+  float soft_sync_blend = 11;
+
+  bool blink_freeze_enabled = 12;
+  float blink_freeze_enter = 13;
+  float blink_freeze_exit = 14;
+  float blink_unfreeze_ms = 15;
+
+  PupilMappingMode pupil_mode = 20;
+  float pupil_manual_min_mm = 21;
+  float pupil_manual_max_mm = 22;
+  float pupil_auto_min_span_mm = 23;
+  float pupil_fixed_value = 24;
+  float pupil_bias = 25;
+  float pupil_scale = 26;
+  bool pupil_average_lr = 27;
+  float pupil_dropout_hold_secs = 28;
+
+  EyelidSourceMode eyelid_mode = 30;
+  float eyelid_native_weight = 31;
+
+  float convergence_gain = 40;
+}
+
+message ProfileData {
+  string id = 1;
+  string name = 2;
+  uint32 schema_version = 3;
+  bool symmetry_link_enabled = 4;
+  TuningLayer global_tuning = 5;
+  repeated RegionTuningEntry region_tunings = 6;
+  repeated ChannelTuningEntry channel_tunings = 7;
+  EyeTuningData eye_tuning = 8;
+}
+
+message ProfileSummary {
+  string id = 1;
+  string name = 2;
+  bool is_active = 3;
+  repeated string bound_avatar_ids = 4;
+}
+
+message ProfileList {
+  repeated ProfileSummary profiles = 1;
+}
+
+message ListProfilesReq {}
+message GetProfileReq { string id = 1; }
+message SaveProfileReq { ProfileData profile = 1; }
+message DeleteProfileReq { string id = 1; }
+message SetActiveProfileReq { string id = 1; }
+
+message PatchTuningLayerReq {
+  TuningScope scope = 1;
+  FaceRegion region = 2;
+  uint32 channel_id = 3;
+  TuningLayer layer = 4;
+  bool persist_to_disk = 5;
+}
+
+message PatchEyeTuningReq {
+  EyeTuningData eye_tuning = 1;
+  bool persist_to_disk = 2;
+}
+
+message SetSymmetryLinkReq {
+  bool enabled = 1;
+  bool persist_to_disk = 2;
+}
+
+message ImportProfileJsonReq { string json_content = 1; }
+message ExportProfileJsonReq { string id = 1; }
+message ExportProfileJsonResp { string json_content = 1; }
+
+message AvatarBinding {
+  string avatar_id = 1;
+  string profile_id = 2;
+  string display_label = 3;
+}
+
+message AvatarBindingList {
+  repeated AvatarBinding bindings = 1;
+  repeated string recent_avatar_ids = 2;
+}
+
+message ListAvatarBindingsReq {}
+
+message SetAvatarBindingReq {
+  string avatar_id = 1;
+  string profile_id = 2;
+  string display_label = 3;
+}
+
+message CalibrateGazeZeroReq {
+  uint32 sample_ms = 1;
+}
+
+message ResetGazeZeroReq {}
+
+enum PupilCalibrationOp {
+  PUPIL_CAL_RESET_AUTO = 0;
+  PUPIL_CAL_SET_MIN_NOW = 1;
+  PUPIL_CAL_SET_MAX_NOW = 2;
+}
+
+message PupilCalibrationReq {
+  PupilCalibrationOp op = 1;
+}
+
+message AppSettingsData {
+  bool auto_start_on_login = 1;
+  bool minimize_to_tray_note = 2;
+  bool osc_auto_discover = 3;
+  string osc_manual_host = 4;
+  uint32 osc_manual_port = 5;
+  uint32 osc_send_rate_hz = 6;
+  bool emit_vrc_native_eye_osc = 7;
+  bool osc_binary_bool_enabled = 8;
+  string default_profile_id = 9;
+  string ui_theme = 10;
+}
+
+message GetAppSettingsReq {}
+message SaveAppSettingsReq { AppSettingsData settings = 1; }
+message GetOscDiagnosticsReq {}
+
+message MatchedOscParamInfo {
+  string ue_name = 1;
+  string osc_prefix = 2;
+  bool is_binary_bool = 3;
+  uint32 bit_width = 4;
+  bool has_negative = 5;
+}
+
+message OscDiagnostics {
+  bool oscquery_running = 1;
+  uint32 local_osc_port = 2;
+  uint32 local_oscquery_port = 3;
+  bool vrchat_discovered = 4;
+  string vrchat_osc_host = 5;
+  uint32 vrchat_osc_port = 6;
+  string current_avatar_id = 7;
+  uint64 bundles_sent_total = 8;
+  uint64 messages_sent_total = 9;
+  repeated MatchedOscParamInfo matched_params = 10;
+}
+
+enum DriverActionKind {
+  DRIVER_CHECK = 0;
+  DRIVER_INSTALL = 1;
+  DRIVER_UNINSTALL = 2;
+}
+
+message DriverActionReq {
+  DriverActionKind action = 1;
+}
+
+message DriverStatusInfo {
+  bool installed_in_openvr = 1;
+  bool dll_present = 2;
+  bool backup_exists = 3;
+  string driver_dir = 4;
+  string openvrpaths_file = 5;
+  string detail = 6;
+}
+
+message SetTelemetrySubscriptionReq {
+  bool enabled = 1;
+  uint32 target_hz = 2;
+  bool include_raw_bs = 3;
+  bool include_ue = 4;
+}
+
+message ShutdownDaemonReq {
+  bool force = 1;
+}
+
+message EyeTelemetry {
+  bool native_valid = 1;
+  int32 left_pose_status = 2;
+  int32 right_pose_status = 3;
+  int32 combined_pose_status = 4;
+
+  float left_gaze_x = 5;
+  float left_gaze_y = 6;
+  float right_gaze_x = 7;
+  float right_gaze_y = 8;
+  float combined_gaze_x = 9;
+  float combined_gaze_y = 10;
+
+  float left_pupil_mm = 11;
+  float right_pupil_mm = 12;
+  float pupil_auto_min_mm = 13;
+  float pupil_auto_max_mm = 14;
+  float tuned_pupil_norm = 15;
+
+  float left_openness = 16;
+  float right_openness = 17;
+  bool blink_frozen = 18;
+
+  float ipd_hardware_mm = 19;
+  float ipd_live_mm = 20;
+}
+
+message TelemetryFrame {
+  int64 timestamp_ns = 1;
+  EyeTelemetry eye = 2;
+  repeated float raw_bs = 3;
+  repeated float raw_ue = 4;
+  repeated float tuned_ue = 5;
+  float pico_udp_hz = 6;
+  float native_eye_hz = 7;
+  float osc_tx_hz = 8;
+}

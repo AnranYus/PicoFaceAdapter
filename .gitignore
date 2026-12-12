@@ -1,0 +1,14 @@
+/core/target/
+**/target/
+
+/probe/**/*.obj
+/probe/**/*.lib
+/probe/**/*.exp
+/probe/**/*.exe
+/probe/**/*.log
+/probe/**/*.dll*
+
+/dist/
+
+Thumbs.db
+.DS_Store

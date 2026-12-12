@@ -1,0 +1,25 @@
+LIBRARY msvcrt.dll
+EXPORTS
+    _vsnprintf
+    _snprintf
+    printf
+    vprintf
+    fprintf
+    vfprintf
+    fopen
+    fflush
+    fclose
+    fputs
+    fputc
+    __iob_func
+    malloc
+    realloc
+    free
+    memcpy
+    memset
+    memcmp
+    strcmp
+    _stricmp
+    _wcsicmp
+    _wcsnicmp
+    strlen

@@ -1,0 +1,18 @@
+[package]
+name = "pico-ipc"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+pico-engine.workspace = true
+pico-protocol.workspace = true
+prost.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[build-dependencies]
+prost-build.workspace = true
+protoc-bin-vendored.workspace = true
