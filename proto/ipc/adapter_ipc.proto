@@ -357,8 +357,9 @@ message PupilCalibrationReq {
 }
 
 message AppSettingsData {
+  reserved 2;
+  reserved "minimize_to_tray_note";
   bool auto_start_on_login = 1;
-  bool minimize_to_tray_note = 2;
   bool osc_auto_discover = 3;
   string osc_manual_host = 4;
   uint32 osc_manual_port = 5;

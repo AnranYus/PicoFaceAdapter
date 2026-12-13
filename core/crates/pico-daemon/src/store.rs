@@ -24,7 +24,6 @@ pub struct AppSettings {
     #[serde(default = "default_settings_schema")]
     pub schema_version: u32,
     pub auto_start_on_login: bool,
-    pub minimize_to_tray_note: bool,
     pub osc_auto_discover: bool,
     pub osc_manual_host: String,
     pub osc_manual_port: u16,
@@ -40,7 +39,6 @@ impl Default for AppSettings {
         Self {
             schema_version: SETTINGS_SCHEMA_VERSION,
             auto_start_on_login: false,
-            minimize_to_tray_note: true,
             osc_auto_discover: true,
             osc_manual_host: "127.0.0.1".to_string(),
             osc_manual_port: 9000,
@@ -57,7 +55,6 @@ impl AppSettings {
     pub fn to_proto(&self) -> proto::AppSettingsData {
         proto::AppSettingsData {
             auto_start_on_login: self.auto_start_on_login,
-            minimize_to_tray_note: self.minimize_to_tray_note,
             osc_auto_discover: self.osc_auto_discover,
             osc_manual_host: self.osc_manual_host.clone(),
             osc_manual_port: self.osc_manual_port as u32,
@@ -73,7 +70,6 @@ impl AppSettings {
         Self {
             schema_version: SETTINGS_SCHEMA_VERSION,
             auto_start_on_login: p.auto_start_on_login,
-            minimize_to_tray_note: p.minimize_to_tray_note,
             osc_auto_discover: p.osc_auto_discover,
             osc_manual_host: if p.osc_manual_host.is_empty() {
                 "127.0.0.1".to_string()
@@ -471,6 +467,17 @@ mod tests {
             &root.0.join("profiles"),
             "default.json.corrupt-"
         ));
+    }
+
+    #[test]
+    fn settings_from_older_versions_still_load() {
+        let mut value = serde_json::to_value(AppSettings::default()).unwrap();
+        value["minimize_to_tray_note"] = serde_json::Value::Bool(true);
+        let settings: AppSettings = serde_json::from_value(value).unwrap();
+        assert_eq!(
+            settings.osc_send_rate_hz,
+            AppSettings::default().osc_send_rate_hz
+        );
     }
 
     #[test]
