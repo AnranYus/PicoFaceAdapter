@@ -210,7 +210,14 @@ impl ConfigStore {
         if path.exists() {
             fs::remove_file(path)?;
         }
-        self.avatars.bindings.retain(|_, b| b.profile_id != safe_id);
+        for b in self.avatars.bindings.values_mut() {
+            if b.profile_id == safe_id {
+                b.profile_id.clear();
+            }
+        }
+        self.avatars
+            .bindings
+            .retain(|_, b| !b.profile_id.is_empty() || !b.display_label.is_empty());
         self.save_avatars()?;
         Ok(())
     }
@@ -252,12 +259,9 @@ impl ConfigStore {
         profile_id: String,
         display_label: String,
     ) -> Result<()> {
-        if profile_id.is_empty() {
+        if profile_id.is_empty() && display_label.is_empty() {
             self.avatars.bindings.remove(&avatar_id);
         } else {
-            if !self.profiles.contains_key(&profile_id) {
-                anyhow::bail!("profile '{profile_id}' does not exist");
-            }
             self.avatars.bindings.insert(
                 avatar_id.clone(),
                 AvatarBindingEntry {
@@ -275,6 +279,7 @@ impl ConfigStore {
             .bindings
             .get(avatar_id)
             .map(|b| b.profile_id.as_str())
+            .filter(|id| !id.is_empty())
     }
 
     pub fn save_avatars(&self) -> Result<()> {
@@ -466,6 +471,29 @@ mod tests {
             &root.0.join("profiles"),
             "default.json.corrupt-"
         ));
+    }
+
+    #[test]
+    fn avatar_label_survives_unbinding_and_profile_deletion() {
+        let root = TempRoot::new();
+        let mut store = ConfigStore::load_at(root.0.clone()).unwrap();
+        let mut p = ProfileConfig::default();
+        p.id.clear();
+        let pid = store.save_profile(p).unwrap().id;
+
+        store
+            .set_avatar_binding("avtr_a".into(), pid.clone(), "Fox".into())
+            .unwrap();
+        assert_eq!(store.bound_profile_for_avatar("avtr_a"), Some(pid.as_str()));
+
+        store.delete_profile(&pid).unwrap();
+        assert_eq!(store.bound_profile_for_avatar("avtr_a"), None);
+        assert_eq!(store.avatars.bindings["avtr_a"].display_label, "Fox");
+
+        store
+            .set_avatar_binding("avtr_a".into(), String::new(), String::new())
+            .unwrap();
+        assert!(!store.avatars.bindings.contains_key("avtr_a"));
     }
 
     #[test]

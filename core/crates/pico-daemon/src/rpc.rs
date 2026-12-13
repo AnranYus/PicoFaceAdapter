@@ -287,13 +287,19 @@ async fn handle_set_avatar_binding(
     state: &DaemonState,
     req: proto::SetAvatarBindingReq,
 ) -> proto::Response {
-    match state.store.write().await.set_avatar_binding(
-        req.avatar_id,
-        req.profile_id,
-        req.display_label,
-    ) {
+    if req.avatar_id.is_empty() {
+        return err_response("BAD_REQUEST", "missing avatar_id");
+    }
+    let mut store = state.store.write().await;
+    if !req.profile_id.is_empty() && !store.profiles.contains_key(&req.profile_id) {
+        return err_response(
+            "NOT_FOUND",
+            &format!("profile '{}' not found", req.profile_id),
+        );
+    }
+    match store.set_avatar_binding(req.avatar_id, req.profile_id, req.display_label) {
         Ok(()) => ok_empty_response(),
-        Err(e) => err_response("BIND_FAILED", &e.to_string()),
+        Err(e) => err_response("IO_ERROR", &e.to_string()),
     }
 }
 
