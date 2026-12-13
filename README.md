@@ -14,9 +14,11 @@
 scripts\build.cmd
 ```
 
-脚本依次执行 Rust 单元测试和 Release 构建，再把产物汇总到 `dist\`。运行 `dist\pico-daemon.exe` 即可：
+脚本依次执行 Rust 单元测试与 Release 构建，再发布 WinUI 3 前端，产物汇总到 `dist\`。需要 Rust stable、MSVC 与 Windows SDK，以及 .NET 8 SDK。
 
-- Release 版没有控制台窗口，常驻系统托盘；
+- 运行 `dist\PicoFaceAdapter.UI.exe` 打开控制面板；核心未运行时会自动拉起 `dist\pico-daemon.exe`。
+- 也可以只运行 `dist\pico-daemon.exe`：Release 版没有控制台窗口，常驻系统托盘，双击托盘图标打开控制面板。
+- 前端需要 .NET 8 Desktop Runtime；Windows App SDK 随程序部署。
 - 日志位于 `%APPDATA%\pico-face-adapter\logs\daemon.log`。
 
 ---
@@ -29,7 +31,7 @@ scripts\build.cmd
     - SteamVR 命名管道透明代理与眼动开启注入；
     - 眼面融合、瞳孔映射与三层调参管线；
     - VRChat OSC / OSCQuery 输出。
-  - **前端**：通过本地命名管道 `\\.\pipe\pico_face_adapter_ctl`（`[u32 LE 长度][IpcEnvelope]` Protobuf 帧）按需连接核心，使用控制 RPC 与订阅式遥测。
+  - **前端（WinUI 3：`PicoFaceAdapter.UI.exe`）**：只依赖 IPC 契约，通过本地命名管道 `\\.\pipe\pico_face_adapter_ctl`（`[u32 LE 长度][IpcEnvelope]` Protobuf 帧）按需连接核心，使用控制 RPC 与订阅式遥测。页面包括概览、面部、眼动、预设、输出与设置。
 - **VRCFT v2 参数直出**：通过 OSCQuery 自动发现，支持 VRCFT Unified Expressions v2 的 **Float** 与 **Binary-Encoded Bool** 参数，可选输出 VRChat 原生 `/tracking/eye/*`。
 - **安全边界**：
   - 不接触游戏进程与反作弊；
@@ -58,5 +60,6 @@ scripts\build.cmd
 | [`docs/proto/`](./docs/proto/) | PICO `ps_rpc` 协议定义（7 份 `.proto`） |
 | [`proto/ipc/adapter_ipc.proto`](./proto/ipc/adapter_ipc.proto) | 核心与前端之间的 IPC 契约 |
 | [`core/`](./core/) | Rust Workspace：`pico-protocol` / `pico-engine` / `pico-osc` / `pico-ipc` / `pico-driver-mgr` / `pico-pipe-redirect` (DLL) / `pico-daemon` (EXE) |
+| [`gui/`](./gui/) | WinUI 3 前端：`PicoFaceAdapter.Ipc`（契约生成的 C# 类型）/ `PicoFaceAdapter.UI` (EXE) |
 | [`scripts/`](./scripts/) | `build.cmd` / `build.ps1` |
 | [`probe/`](./probe/) | C++ 管道代理与重定向探针（不参与核心构建） |
