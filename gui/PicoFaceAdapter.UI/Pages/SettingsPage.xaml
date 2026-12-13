@@ -1,0 +1,226 @@
+<Page
+    x:Class="PicoFaceAdapter.UI.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer>
+        <Grid Padding="40,28,40,40">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="1000" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock
+                    Margin="0,0,0,4"
+                    Style="{StaticResource PageTitleTextStyle}"
+                    Text="设置" />
+
+                <TextBlock Style="{StaticResource SettingsGroupTextStyle}" Text="常规" />
+                <Border Style="{StaticResource SettingsCardStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon FontSize="20" Glyph="&#xE7E8;" />
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Text="开机启动" />
+                        <ToggleSwitch
+                            x:Name="AutostartSwitch"
+                            Grid.Column="2"
+                            AutomationProperties.Name="开机启动" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SettingsCardStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon FontSize="20" Glyph="&#xE790;" />
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Text="主题" />
+                        <ComboBox
+                            x:Name="ThemeBox"
+                            Grid.Column="2"
+                            MinWidth="140"
+                            AutomationProperties.Name="主题">
+                            <x:String>跟随系统</x:String>
+                            <x:String>浅色</x:String>
+                            <x:String>深色</x:String>
+                        </ComboBox>
+                    </Grid>
+                </Border>
+
+                <TextBlock Style="{StaticResource SettingsGroupTextStyle}" Text="SteamVR 驱动" />
+                <Border Style="{StaticResource SettingsCardStyle}">
+                    <Grid ColumnSpacing="16" RowSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon FontSize="20" Glyph="&#xEA86;" />
+                        <StackPanel
+                            x:Name="DriverChips"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="8" />
+                        <StackPanel
+                            Grid.Column="2"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                            <Button
+                                x:Name="UninstallButton"
+                                Click="OnUninstall"
+                                Style="{StaticResource DangerButtonStyle}">
+                                <Grid>
+                                    <TextBlock x:Name="UninstallText" Text="卸载" />
+                                    <ProgressRing
+                                        x:Name="UninstallRing"
+                                        Width="16"
+                                        Height="16"
+                                        MinWidth="16"
+                                        MinHeight="16"
+                                        IsActive="False"
+                                        Visibility="Collapsed" />
+                                </Grid>
+                            </Button>
+                            <Button x:Name="InstallButton" Click="OnInstall">
+                                <Grid>
+                                    <TextBlock x:Name="InstallText" Text="安装" />
+                                    <ProgressRing
+                                        x:Name="InstallRing"
+                                        Width="16"
+                                        Height="16"
+                                        MinWidth="16"
+                                        MinHeight="16"
+                                        IsActive="False"
+                                        Visibility="Collapsed" />
+                                </Grid>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SettingsCardStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon FontSize="20" Glyph="&#xE8B7;" />
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="2">
+                            <TextBlock Text="驱动目录" />
+                            <TextBlock
+                                x:Name="DriverDirText"
+                                IsTextSelectionEnabled="True"
+                                Style="{StaticResource TrimmedCaptionTextStyle}"
+                                Text="—" />
+                        </StackPanel>
+                        <Button
+                            x:Name="DriverDirButton"
+                            Grid.Column="2"
+                            AutomationProperties.Name="打开驱动目录"
+                            Click="OnOpenDriverDir"
+                            Style="{StaticResource IconButtonStyle}"
+                            ToolTipService.ToolTip="打开">
+                            <FontIcon FontSize="16" Glyph="&#xE8DA;" />
+                        </Button>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SettingsCardStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon FontSize="20" Glyph="&#xE8A5;" />
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="2">
+                            <TextBlock Text="openvrpaths" />
+                            <TextBlock
+                                x:Name="OpenVrPathsText"
+                                IsTextSelectionEnabled="True"
+                                Style="{StaticResource TrimmedCaptionTextStyle}"
+                                Text="—" />
+                        </StackPanel>
+                        <Button
+                            x:Name="OpenVrPathsButton"
+                            Grid.Column="2"
+                            AutomationProperties.Name="打开 openvrpaths 所在目录"
+                            Click="OnOpenVrPaths"
+                            Style="{StaticResource IconButtonStyle}"
+                            ToolTipService.ToolTip="打开">
+                            <FontIcon FontSize="16" Glyph="&#xE8DA;" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <TextBlock Style="{StaticResource SettingsGroupTextStyle}" Text="核心" />
+                <Border Style="{StaticResource SettingsCardStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon FontSize="20" Glyph="&#xE950;" />
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="2">
+                            <TextBlock Text="pico-daemon" />
+                            <TextBlock
+                                x:Name="CoreText"
+                                Style="{StaticResource CaptionTextStyle}"
+                                Text="—" />
+                        </StackPanel>
+                        <Button
+                            x:Name="ShutdownButton"
+                            Grid.Column="2"
+                            Click="OnShutdown"
+                            Style="{StaticResource DangerButtonStyle}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon FontSize="14" Glyph="&#xF3B1;" />
+                                <TextBlock Text="退出核心" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <TextBlock Style="{StaticResource SettingsGroupTextStyle}" Text="关于" />
+                <Border Style="{StaticResource SettingsCardStyle}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon FontSize="20" Glyph="&#xE76E;" />
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="2">
+                            <TextBlock Text="PICO Face Adapter" />
+                            <TextBlock
+                                x:Name="AppVersionText"
+                                Style="{StaticResource CaptionTextStyle}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

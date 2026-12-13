@@ -1,0 +1,48 @@
+<UserControl
+    x:Class="PicoFaceAdapter.UI.Controls.TransferCurvePlot"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+    <Grid Background="{ThemeResource PlotBackgroundBrush}" CornerRadius="6">
+        <Canvas x:Name="Stage">
+            <Path
+                x:Name="GridLines"
+                Stroke="{ThemeResource PlotGridBrush}"
+                StrokeThickness="1" />
+            <Path
+                x:Name="Identity"
+                Stroke="{ThemeResource PlotGuideBrush}"
+                StrokeDashArray="3 3"
+                StrokeThickness="1" />
+            <Rectangle
+                x:Name="Deadzone"
+                Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                Opacity="0.12" />
+            <Path
+                x:Name="ClampLines"
+                Stroke="{ThemeResource SystemFillColorCautionBrush}"
+                StrokeDashArray="4 3"
+                StrokeThickness="1" />
+            <Canvas x:Name="Cloud" />
+            <Polyline
+                x:Name="Curve"
+                Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                StrokeLineJoin="Round"
+                StrokeThickness="2.5" />
+            <Path
+                x:Name="Guide"
+                Opacity="0.3"
+                Stroke="{ThemeResource PlotInkBrush}"
+                StrokeDashArray="2 2"
+                StrokeThickness="1" />
+            <Path x:Name="LiveDot" Fill="{ThemeResource PlotInkBrush}">
+                <Path.Data>
+                    <EllipseGeometry
+                        x:Name="LiveDotGeo"
+                        RadiusX="4"
+                        RadiusY="4" />
+                </Path.Data>
+            </Path>
+        </Canvas>
+    </Grid>
+</UserControl>

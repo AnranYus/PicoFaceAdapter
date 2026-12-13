@@ -1,0 +1,306 @@
+<Page
+    x:Class="PicoFaceAdapter.UI.Pages.OverviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:PicoFaceAdapter.UI.Controls">
+    <ScrollViewer>
+        <Grid Padding="40,28,40,40">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="1000" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="20">
+                <TextBlock Style="{StaticResource PageTitleTextStyle}" Text="概览" />
+
+                <InfoBar
+                    x:Name="UdpAlert"
+                    Title="面部"
+                    IsClosable="False"
+                    IsOpen="False"
+                    Message="UDP 29765 已被其他程序占用"
+                    Severity="Error" />
+
+                <Border Padding="24,18" Style="{StaticResource CardStyle}">
+                    <Grid ColumnSpacing="20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="1.4*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel VerticalAlignment="Center" Spacing="12">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon FontSize="16" Glyph="&#xE76E;" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Text="面部" />
+                                <StackPanel
+                                    Grid.Column="2"
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Spacing="6">
+                                    <Ellipse x:Name="FaceDot" Style="{StaticResource DotStyle}" />
+                                    <TextBlock
+                                        x:Name="FaceRate"
+                                        FontSize="12"
+                                        Text="—" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon FontSize="16" Glyph="&#xE7B3;" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Text="眼动" />
+                                <StackPanel
+                                    x:Name="EyeState"
+                                    Grid.Column="2"
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Spacing="6">
+                                    <Ellipse x:Name="EyeDot" Style="{StaticResource DotStyle}" />
+                                    <TextBlock
+                                        x:Name="EyeRate"
+                                        FontSize="12"
+                                        Text="—" />
+                                </StackPanel>
+                                <Button
+                                    x:Name="InstallDriverButton"
+                                    Grid.Column="2"
+                                    Height="28"
+                                    Padding="12,0"
+                                    Click="OnInstallDriver"
+                                    FontSize="12"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Visibility="Collapsed">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <ProgressRing
+                                            x:Name="InstallRing"
+                                            Width="12"
+                                            Height="12"
+                                            Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                            Visibility="Collapsed" />
+                                        <TextBlock Text="安装驱动" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+
+                        <FontIcon
+                            Grid.Column="1"
+                            FontSize="14"
+                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                            Glyph="&#xE76C;" />
+
+                        <StackPanel
+                            Grid.Column="2"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="12">
+                            <FontIcon FontSize="16" Glyph="&#xE81E;" />
+                            <StackPanel>
+                                <TextBlock
+                                    x:Name="CoreProfile"
+                                    MaxWidth="180"
+                                    FontWeight="SemiBold"
+                                    TextTrimming="CharacterEllipsis" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Ellipse x:Name="CoreDot" Style="{StaticResource DotSuccessStyle}" />
+                                    <TextBlock
+                                        x:Name="CoreState"
+                                        Style="{StaticResource CaptionTextStyle}"
+                                        Text="运行中" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <FontIcon
+                            Grid.Column="3"
+                            FontSize="14"
+                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                            Glyph="&#xE76C;" />
+
+                        <Grid Grid.Column="4" ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon FontSize="16" Glyph="&#xE93E;" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock FontWeight="SemiBold" Text="VRChat" />
+                                <TextBlock
+                                    x:Name="AvatarLine"
+                                    Style="{StaticResource CaptionTextStyle}"
+                                    Text="—"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel
+                                x:Name="VrcState"
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="6">
+                                <Ellipse x:Name="VrcDot" Style="{StaticResource DotStyle}" />
+                                <TextBlock
+                                    x:Name="VrcRate"
+                                    FontSize="12"
+                                    Text="—" />
+                            </StackPanel>
+                            <ProgressRing
+                                x:Name="VrcSearching"
+                                Grid.Column="2"
+                                Width="16"
+                                Height="16"
+                                AutomationProperties.Name="搜索中"
+                                Visibility="Collapsed" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Grid x:Name="CardsGrid" ColumnSpacing="20" RowSpacing="20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.6*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border x:Name="FaceCard" Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="8">
+                            <Grid>
+                                <Button Click="OnOpenFace" Style="{StaticResource CardLinkButtonStyle}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Style="{StaticResource CardTitleTextStyle}" Text="面部" />
+                                        <FontIcon
+                                            FontSize="12"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Glyph="&#xE76C;" />
+                                    </StackPanel>
+                                </Button>
+                                <FontIcon
+                                    x:Name="CoverageIcon"
+                                    Margin="0,0,8,0"
+                                    HorizontalAlignment="Right"
+                                    FontSize="14"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xE77B;"
+                                    Visibility="Collapsed" />
+                            </Grid>
+                            <StackPanel x:Name="RegionList" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border
+                        x:Name="EyeCard"
+                        Grid.Column="1"
+                        Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="12">
+                            <Button Click="OnOpenEyes" Style="{StaticResource CardLinkButtonStyle}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Style="{StaticResource CardTitleTextStyle}" Text="眼动" />
+                                    <FontIcon
+                                        FontSize="12"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="&#xE76C;" />
+                                </StackPanel>
+                            </Button>
+                            <StackPanel
+                                HorizontalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="32">
+                                <StackPanel Spacing="8">
+                                    <c:EyeView
+                                        x:Name="EyeL"
+                                        Width="104"
+                                        Height="104"
+                                        AutomationProperties.Name="左眼"
+                                        DotRadius="3.5"
+                                        PupilScale="5.5"
+                                        Radius="52" />
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Style="{StaticResource CaptionTextStyle}"
+                                        Text="L" />
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <c:EyeView
+                                        x:Name="EyeR"
+                                        Width="104"
+                                        Height="104"
+                                        AutomationProperties.Name="右眼"
+                                        DotRadius="3.5"
+                                        PupilScale="5.5"
+                                        Radius="52" />
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Style="{StaticResource CaptionTextStyle}"
+                                        Text="R" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Grid ColumnSpacing="16" RowSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="48" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
+                                <TextBlock Style="{StaticResource CaptionTextStyle}" Text="瞳孔" />
+                                <TextBlock
+                                    x:Name="PupilL"
+                                    Grid.Column="1"
+                                    Text="—" />
+                                <TextBlock
+                                    x:Name="PupilR"
+                                    Grid.Column="2"
+                                    Text="—" />
+                                <TextBlock
+                                    Grid.Row="1"
+                                    Style="{StaticResource CaptionTextStyle}"
+                                    Text="睁眼" />
+                                <TextBlock
+                                    x:Name="OpenL"
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Text="—" />
+                                <TextBlock
+                                    x:Name="OpenR"
+                                    Grid.Row="1"
+                                    Grid.Column="2"
+                                    Text="—" />
+                                <TextBlock
+                                    Grid.Row="2"
+                                    Style="{StaticResource CaptionTextStyle}"
+                                    Text="IPD" />
+                                <TextBlock
+                                    x:Name="IpdLive"
+                                    Grid.Row="2"
+                                    Grid.Column="1"
+                                    Text="—" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

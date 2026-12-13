@@ -1,0 +1,41 @@
+<UserControl
+    x:Class="PicoFaceAdapter.UI.Controls.BlinkBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Height="30"
+    IsTabStop="False">
+    <Canvas x:Name="Stage">
+        <Grid
+            x:Name="Track"
+            Canvas.Top="10"
+            Height="10"
+            Background="{ThemeResource MeterTrackBrush}"
+            CornerRadius="5">
+            <Rectangle Fill="{ThemeResource AccentFillColorDefaultBrush}" RenderTransformOrigin="0,0.5">
+                <Rectangle.RenderTransform>
+                    <ScaleTransform x:Name="FillScale" ScaleX="0" />
+                </Rectangle.RenderTransform>
+            </Rectangle>
+        </Grid>
+        <Rectangle
+            x:Name="Band"
+            Canvas.Top="6"
+            Height="18"
+            Fill="{ThemeResource SystemFillColorCautionBrush}"
+            Opacity="0.22"
+            RadiusX="2"
+            RadiusY="2" />
+        <Rectangle
+            x:Name="ExitMark"
+            Canvas.Top="4"
+            Width="2"
+            Height="22"
+            Fill="{ThemeResource SystemFillColorCautionBrush}" />
+        <Rectangle
+            x:Name="EnterMark"
+            Canvas.Top="4"
+            Width="2"
+            Height="22"
+            Fill="{ThemeResource SystemFillColorCautionBrush}" />
+    </Canvas>
+</UserControl>

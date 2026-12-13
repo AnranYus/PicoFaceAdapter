@@ -1,0 +1,20 @@
+<UserControl
+    x:Class="PicoFaceAdapter.UI.Controls.TraceChart"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+    <Grid Background="{ThemeResource PlotBackgroundBrush}" CornerRadius="6">
+        <Canvas>
+            <Polyline
+                x:Name="RawLine"
+                Stroke="{ThemeResource MeterRawBrush}"
+                StrokeLineJoin="Round"
+                StrokeThickness="1.2" />
+            <Polyline
+                x:Name="TunedLine"
+                Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                StrokeLineJoin="Round"
+                StrokeThickness="2" />
+        </Canvas>
+    </Grid>
+</UserControl>

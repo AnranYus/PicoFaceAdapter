@@ -1,0 +1,56 @@
+<UserControl
+    x:Class="PicoFaceAdapter.UI.Controls.PupilScale"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Height="46"
+    IsTabStop="False">
+    <Grid>
+        <Canvas x:Name="Stage" Height="30" VerticalAlignment="Top">
+            <Rectangle
+                x:Name="Track"
+                Canvas.Top="12"
+                Height="6"
+                Fill="{ThemeResource MeterTrackBrush}"
+                RadiusX="3"
+                RadiusY="3" />
+            <Rectangle
+                x:Name="Band"
+                Canvas.Top="10"
+                Height="10"
+                Fill="{ThemeResource AccentSoftBrush}"
+                RadiusX="5"
+                RadiusY="5"
+                Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                StrokeThickness="1" />
+            <Rectangle
+                x:Name="MarkL"
+                Canvas.Top="2"
+                Width="2"
+                Height="26"
+                Fill="{ThemeResource PlotInkBrush}">
+                <Rectangle.RenderTransform>
+                    <TranslateTransform x:Name="MarkLShift" />
+                </Rectangle.RenderTransform>
+            </Rectangle>
+            <Rectangle
+                x:Name="MarkR"
+                Canvas.Top="2"
+                Width="2"
+                Height="26"
+                Fill="{ThemeResource SystemFillColorCautionBrush}">
+                <Rectangle.RenderTransform>
+                    <TranslateTransform x:Name="MarkRShift" />
+                </Rectangle.RenderTransform>
+            </Rectangle>
+        </Canvas>
+        <TextBlock
+            x:Name="MinText"
+            VerticalAlignment="Bottom"
+            Style="{StaticResource CaptionTextStyle}" />
+        <TextBlock
+            x:Name="MaxText"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Style="{StaticResource CaptionTextStyle}" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,36 @@
+<UserControl
+    x:Class="PicoFaceAdapter.UI.Controls.ParamSlider"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+    <Grid MinHeight="36" ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="88" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="80" />
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Name="HeaderText" Style="{StaticResource SecondaryTextStyle}" />
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <Slider
+                x:Name="Track"
+                IsThumbToolTipEnabled="False"
+                LargeChange="100"
+                Maximum="1000"
+                Minimum="0"
+                SmallChange="10"
+                StepFrequency="1"
+                ValueChanged="OnTrackChanged" />
+            <Grid x:Name="EndsRow" Margin="0,-8,0,0" Visibility="Collapsed">
+                <TextBlock x:Name="StartText" Style="{StaticResource CaptionTextStyle}" />
+                <TextBlock
+                    x:Name="EndText"
+                    HorizontalAlignment="Right"
+                    Style="{StaticResource CaptionTextStyle}" />
+            </Grid>
+        </StackPanel>
+        <TextBlock
+            x:Name="ValueText"
+            Grid.Column="2"
+            Style="{StaticResource ParamValueTextStyle}" />
+    </Grid>
+</UserControl>

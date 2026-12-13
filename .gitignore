@@ -10,5 +10,10 @@
 
 /dist/
 
+/gui/**/bin/
+/gui/**/obj/
+/gui/.vs/
+*.user
+
 Thumbs.db
 .DS_Store

@@ -1,0 +1,31 @@
+<UserControl
+    x:Class="PicoFaceAdapter.UI.Controls.LevelMeter"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Height="4"
+    IsTabStop="False">
+    <Grid Background="{ThemeResource MeterTrackBrush}" CornerRadius="2">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Rectangle
+            x:Name="RawBar"
+            Grid.ColumnSpan="2"
+            Fill="{ThemeResource MeterRawBrush}"
+            RenderTransformOrigin="0,0.5">
+            <Rectangle.RenderTransform>
+                <ScaleTransform x:Name="RawScale" ScaleX="0" />
+            </Rectangle.RenderTransform>
+        </Rectangle>
+        <Rectangle
+            x:Name="TunedBar"
+            Grid.ColumnSpan="2"
+            Fill="{ThemeResource AccentFillColorDefaultBrush}"
+            RenderTransformOrigin="0,0.5">
+            <Rectangle.RenderTransform>
+                <ScaleTransform x:Name="TunedScale" ScaleX="0" />
+            </Rectangle.RenderTransform>
+        </Rectangle>
+    </Grid>
+</UserControl>
