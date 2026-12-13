@@ -151,6 +151,7 @@ impl BlinkFreezeLatch {
 
         let enter_thr = finite_clamp(cfg.blink_freeze_enter, 0.65, 0.2, 0.99);
         let exit_thr = finite_clamp(cfg.blink_freeze_exit, 0.45, 0.05, enter_thr);
+        let unfreeze_ms = finite_clamp(cfg.blink_unfreeze_ms, 60.0, 0.0, 300.0);
 
         if !self.frozen {
             if avg_closed >= enter_thr || !gaze_valid {
@@ -161,7 +162,7 @@ impl BlinkFreezeLatch {
             }
         } else if avg_closed <= exit_thr && gaze_valid {
             self.frozen = false;
-            self.unfreeze_active = cfg.blink_unfreeze_ms > 1.0;
+            self.unfreeze_active = unfreeze_ms > 1.0;
             self.unfreeze_elapsed_secs = 0.0;
         }
 
@@ -169,8 +170,7 @@ impl BlinkFreezeLatch {
             self.frozen_gaze
         } else if self.unfreeze_active {
             self.unfreeze_elapsed_secs += dt;
-            let ramp =
-                (self.unfreeze_elapsed_secs / (cfg.blink_unfreeze_ms / 1000.0)).clamp(0.0, 1.0);
+            let ramp = (self.unfreeze_elapsed_secs / (unfreeze_ms / 1000.0)).clamp(0.0, 1.0);
             if ramp >= 1.0 {
                 self.unfreeze_active = false;
             }
@@ -221,7 +221,7 @@ impl PupilDilationTracker {
             mm
         } else {
             self.dropout_secs += dt;
-            if self.dropout_secs <= cfg.pupil_dropout_hold_secs.max(0.0) {
+            if self.dropout_secs <= finite_clamp(cfg.pupil_dropout_hold_secs, 3.0, 0.0, 10.0) {
                 self.last_valid_mm
             } else {
                 let neutral = 0.5 * (cfg.pupil_manual_min_mm + cfg.pupil_manual_max_mm);
@@ -234,9 +234,10 @@ impl PupilDilationTracker {
             PupilMappingMode::AutoCalibrate => self.map_auto(effective_mm, cfg),
             PupilMappingMode::ManualRange => map_manual(effective_mm, cfg),
             PupilMappingMode::FixedOverride => cfg.pupil_fixed_value.clamp(0.0, 1.0),
-            PupilMappingMode::BiasScale => (self.map_auto(effective_mm, cfg) * cfg.pupil_scale
-                + cfg.pupil_bias)
-                .clamp(0.0, 1.0),
+            PupilMappingMode::BiasScale => (self.map_auto(effective_mm, cfg)
+                * finite_clamp(cfg.pupil_scale, 1.0, 0.0, 3.0)
+                + finite_clamp(cfg.pupil_bias, 0.0, -1.0, 1.0))
+            .clamp(0.0, 1.0),
         }
     }
 
@@ -506,8 +507,8 @@ fn fuse_eyelids(
 fn normalize_angles(yaw: f32, pitch: f32, cfg: &EyeTuningConfig) -> Vec2 {
     let h_fov = cfg.horizontal_fov_deg.clamp(5.0, 85.0).to_radians();
     let v_fov = cfg.vertical_fov_deg.clamp(5.0, 85.0).to_radians();
-    let mut x = ((yaw - cfg.zero_yaw_offset_rad) / h_fov) * cfg.yaw_gain;
-    let mut y = ((pitch - cfg.zero_pitch_offset_rad) / v_fov) * cfg.pitch_gain;
+    let mut x = ((yaw - cfg.zero_yaw_offset_rad) / h_fov) * gaze_gain(cfg.yaw_gain);
+    let mut y = ((pitch - cfg.zero_pitch_offset_rad) / v_fov) * gaze_gain(cfg.pitch_gain);
     if cfg.invert_x {
         x = -x;
     }
@@ -517,13 +518,17 @@ fn normalize_angles(yaw: f32, pitch: f32, cfg: &EyeTuningConfig) -> Vec2 {
     Vec2::new(x, y).clamp_unit()
 }
 
+fn gaze_gain(v: f32) -> f32 {
+    finite_clamp(v, 1.0, 0.0, 3.0)
+}
+
 fn gaze_from_udp_blendshapes(f: &RawFaceFrame, cfg: &EyeTuningConfig) -> GazeTriplet {
-    let mut lx = (f.get(PicoChannel::EyeLookInL) - f.get(PicoChannel::EyeLookOutL)) * cfg.yaw_gain;
-    let mut ly =
-        (f.get(PicoChannel::EyeLookUpL) - f.get(PicoChannel::EyeLookDownL)) * cfg.pitch_gain;
-    let mut rx = (f.get(PicoChannel::EyeLookOutR) - f.get(PicoChannel::EyeLookInR)) * cfg.yaw_gain;
-    let mut ry =
-        (f.get(PicoChannel::EyeLookUpR) - f.get(PicoChannel::EyeLookDownR)) * cfg.pitch_gain;
+    let yaw_gain = gaze_gain(cfg.yaw_gain);
+    let pitch_gain = gaze_gain(cfg.pitch_gain);
+    let mut lx = (f.get(PicoChannel::EyeLookInL) - f.get(PicoChannel::EyeLookOutL)) * yaw_gain;
+    let mut ly = (f.get(PicoChannel::EyeLookUpL) - f.get(PicoChannel::EyeLookDownL)) * pitch_gain;
+    let mut rx = (f.get(PicoChannel::EyeLookOutR) - f.get(PicoChannel::EyeLookInR)) * yaw_gain;
+    let mut ry = (f.get(PicoChannel::EyeLookUpR) - f.get(PicoChannel::EyeLookDownR)) * pitch_gain;
     if cfg.invert_x {
         lx = -lx;
         rx = -rx;
