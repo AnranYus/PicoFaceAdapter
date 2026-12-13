@@ -91,6 +91,38 @@ impl TuningLayer {
             smoothing: OneEuroConfig::default(),
         }
     }
+
+    pub fn effective(&self, bipolar: bool) -> EffectiveTuning {
+        let curve_def = CurveConfig::default();
+        let smooth_def = OneEuroConfig::default();
+        let natural_min = if bipolar { -1.0 } else { 0.0 };
+        let clamp_min = finite_clamp(self.clamp_min, natural_min, natural_min, 1.0);
+        let clamp_max = finite_clamp(self.clamp_max, 1.0, clamp_min, 1.0);
+
+        EffectiveTuning {
+            deadzone: finite_clamp(self.deadzone, 0.0, 0.0, 0.5),
+            gain: finite_clamp(self.gain, 1.0, 0.0, 5.0),
+            offset: finite_clamp(self.offset, 0.0, -1.0, 1.0),
+            clamp_min,
+            clamp_max,
+            curve: CurveConfig {
+                curve_type: self.curve.curve_type,
+                gamma: finite_clamp(self.curve.gamma, curve_def.gamma, 0.1, 5.0),
+                s_strength: finite_clamp(self.curve.s_strength, curve_def.s_strength, 0.0, 1.0),
+            },
+            smoothing: OneEuroConfig {
+                enabled: self.smoothing.enabled,
+                min_cutoff: finite_clamp(
+                    self.smoothing.min_cutoff,
+                    smooth_def.min_cutoff,
+                    0.05,
+                    30.0,
+                ),
+                beta: finite_clamp(self.smoothing.beta, smooth_def.beta, 0.0, 5.0),
+                d_cutoff: finite_clamp(self.smoothing.d_cutoff, smooth_def.d_cutoff, 0.05, 30.0),
+            },
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -248,36 +280,7 @@ impl ProfileConfig {
                 active = ch;
             }
         }
-
-        let curve_def = CurveConfig::default();
-        let smooth_def = OneEuroConfig::default();
-        let natural_min = if spec.bipolar { -1.0 } else { 0.0 };
-        let clamp_min = finite_clamp(active.clamp_min, natural_min, natural_min, 1.0);
-        let clamp_max = finite_clamp(active.clamp_max, 1.0, clamp_min, 1.0);
-
-        EffectiveTuning {
-            deadzone: finite_clamp(active.deadzone, 0.0, 0.0, 0.5),
-            gain: finite_clamp(active.gain, 1.0, 0.0, 5.0),
-            offset: finite_clamp(active.offset, 0.0, -1.0, 1.0),
-            clamp_min,
-            clamp_max,
-            curve: CurveConfig {
-                curve_type: active.curve.curve_type,
-                gamma: finite_clamp(active.curve.gamma, curve_def.gamma, 0.1, 5.0),
-                s_strength: finite_clamp(active.curve.s_strength, curve_def.s_strength, 0.0, 1.0),
-            },
-            smoothing: OneEuroConfig {
-                enabled: active.smoothing.enabled,
-                min_cutoff: finite_clamp(
-                    active.smoothing.min_cutoff,
-                    smooth_def.min_cutoff,
-                    0.05,
-                    30.0,
-                ),
-                beta: finite_clamp(active.smoothing.beta, smooth_def.beta, 0.0, 5.0),
-                d_cutoff: finite_clamp(active.smoothing.d_cutoff, smooth_def.d_cutoff, 0.05, 30.0),
-            },
-        }
+        active.effective(spec.bipolar)
     }
 
     pub fn set_region_tuning(&mut self, region: FaceRegion, layer: TuningLayer) {

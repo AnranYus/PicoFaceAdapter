@@ -1,4 +1,5 @@
 use pico_engine::config::ProfileConfig;
+use pico_engine::curve::sample_transfer;
 use pico_ipc::convert::{
     build_channel_catalog, err_response, eye_tuning_from_proto, ok_empty_response, ok_response,
     profile_from_proto, profile_to_proto, region_from_proto, tuning_layer_from_proto,
@@ -77,6 +78,7 @@ pub async fn dispatch_request(state: &DaemonState, req: proto::Request) -> proto
         P::DriverAction(r) => handle_driver_action(state, r).await,
         P::ShutdownDaemon(r) => handle_shutdown(state, r.force).await,
         P::SetTelemetrySubscription(_) => ok_empty_response(),
+        P::PreviewTransferCurve(r) => handle_preview_transfer_curve(r),
     }
 }
 
@@ -301,6 +303,24 @@ async fn handle_set_avatar_binding(
         Ok(()) => ok_empty_response(),
         Err(e) => err_response("IO_ERROR", &e.to_string()),
     }
+}
+
+fn handle_preview_transfer_curve(req: proto::PreviewTransferCurveReq) -> proto::Response {
+    let Some(layer) = req.layer else {
+        return err_response("BAD_REQUEST", "missing tuning layer");
+    };
+    let samples = if req.samples == 0 {
+        64
+    } else {
+        req.samples.clamp(2, 512)
+    } as usize;
+    let tuning = tuning_layer_from_proto(&layer).effective(req.bipolar);
+    let (input, output) = sample_transfer(&tuning, req.bipolar, samples)
+        .into_iter()
+        .unzip();
+    ok_response(proto::response::Payload::TransferCurve(
+        proto::TransferCurve { input, output },
+    ))
 }
 
 async fn handle_reset_gaze_zero(state: &DaemonState) -> proto::Response {

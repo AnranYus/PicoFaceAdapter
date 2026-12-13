@@ -44,6 +44,7 @@ message Request {
     DriverActionReq driver_action = 50;
     SetTelemetrySubscriptionReq set_telemetry_subscription = 60;
     ShutdownDaemonReq shutdown_daemon = 70;
+    PreviewTransferCurveReq preview_transfer_curve = 80;
   }
 }
 
@@ -63,6 +64,7 @@ message Response {
     OscDiagnostics osc_diagnostics = 17;
     DriverStatusInfo driver_status = 18;
     EmptyResp empty = 19;
+    TransferCurve transfer_curve = 20;
   }
 }
 
@@ -315,6 +317,17 @@ message PatchEyeTuningReq {
 message SetSymmetryLinkReq {
   bool enabled = 1;
   bool persist_to_disk = 2;
+}
+
+message PreviewTransferCurveReq {
+  TuningLayer layer = 1;
+  bool bipolar = 2;
+  uint32 samples = 3;
+}
+
+message TransferCurve {
+  repeated float input = 1;
+  repeated float output = 2;
 }
 
 message ImportProfileJsonReq { string json_content = 1; }
