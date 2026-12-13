@@ -223,6 +223,20 @@ impl AvatarOscPlan {
         Self { params }
     }
 
+    pub fn driven_channel_ids(&self) -> Vec<u32> {
+        let mut names: Vec<&str> = self.params.iter().map(|p| p.ue_name.as_str()).collect();
+        names.sort_unstable();
+        names.dedup();
+        let mut ids: Vec<u32> = names
+            .into_iter()
+            .flat_map(UeFrame::vrcft_param_sources)
+            .map(|u| u.id() as u32)
+            .collect();
+        ids.sort_unstable();
+        ids.dedup();
+        ids
+    }
+
     pub fn counts(&self) -> (u32, u32) {
         let mut floats = 0u32;
         let mut binaries = 0u32;

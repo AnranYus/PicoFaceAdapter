@@ -12,6 +12,7 @@ use tokio::sync::{mpsc, RwLock};
 use tokio_util::sync::CancellationToken;
 use tracing::{info, warn};
 
+use crate::avatar_configs::{lookup_avatar_name, vrchat_osc_dir};
 use crate::avatar_plan::{AvatarOscPlan, DiffOscEncoder, PlannedParam};
 use crate::oscquery::{
     discover_local_vrchat_oscquery, fetch_avatar_snapshot, spawn_mdns_discovery,
@@ -21,6 +22,26 @@ use crate::oscquery::{
 const MAX_MSGS_PER_BUNDLE: usize = 24;
 
 const FULL_RESYNC_INTERVAL: Duration = Duration::from_secs(5);
+
+const NATIVE_EYE_CHANNELS: [U; 6] = [
+    U::EyeLeftX,
+    U::EyeLeftY,
+    U::EyeRightX,
+    U::EyeRightY,
+    U::EyeClosedLeft,
+    U::EyeClosedRight,
+];
+
+async fn lookup_name(avatar_id: &str) -> String {
+    let id = avatar_id.to_string();
+    tokio::task::spawn_blocking(move || {
+        vrchat_osc_dir()
+            .and_then(|dir| lookup_avatar_name(&dir, &id))
+            .unwrap_or_default()
+    })
+    .await
+    .unwrap_or_default()
+}
 
 #[derive(Debug, Clone)]
 pub struct OscServiceConfig {
@@ -69,10 +90,12 @@ pub struct OscDiagnosticsSnapshot {
     pub vrchat_osc_host: String,
     pub vrchat_osc_port: u16,
     pub current_avatar_id: String,
+    pub current_avatar_name: String,
     pub bundles_sent_total: u64,
     pub messages_sent_total: u64,
     pub osc_tx_hz: f32,
     pub matched_params: Vec<PlannedParam>,
+    pub driven_channel_ids: Vec<u32>,
 }
 
 struct SharedOscState {
@@ -129,6 +152,7 @@ impl OscService {
             vrchat_osc_host: init_host.clone(),
             vrchat_osc_port: init_port,
             matched_params: fallback_plan.params.clone(),
+            driven_channel_ids: fallback_plan.driven_channel_ids(),
             ..Default::default()
         };
 
@@ -245,7 +269,15 @@ impl OscService {
     }
 
     pub async fn diagnostics(&self) -> OscDiagnosticsSnapshot {
-        self.state.read().await.diagnostics.clone()
+        let st = self.state.read().await;
+        let mut d = st.diagnostics.clone();
+        if st.config.emit_vrc_native_eye_osc {
+            d.driven_channel_ids
+                .extend(NATIVE_EYE_CHANNELS.iter().map(|u| u.id() as u32));
+            d.driven_channel_ids.sort_unstable();
+            d.driven_channel_ids.dedup();
+        }
+        d
     }
 
     pub async fn send_frame(&self, frame: &ProcessedFrame) {
@@ -352,9 +384,11 @@ impl OscService {
 
     async fn handle_avatar_switched(&self, avatar_id: String, wait_before_query: bool) {
         info!(%avatar_id, "VRChat switched avatar");
+        let name = lookup_name(&avatar_id).await;
         let oq = {
             let mut st = self.state.write().await;
             st.diagnostics.current_avatar_id = avatar_id.clone();
+            st.diagnostics.current_avatar_name = name;
             st.pending_plan_refresh = true;
             st.encoder.reset();
             st.force_full_next = true;
@@ -429,7 +463,12 @@ impl OscService {
 
                 if let Some(new_id) = avatar_changed {
                     info!(avatar_id = %new_id, "Detected VRChat avatar via OSCQuery snapshot");
-                    self.state.write().await.diagnostics.current_avatar_id = new_id.clone();
+                    let name = lookup_name(&new_id).await;
+                    {
+                        let mut st = self.state.write().await;
+                        st.diagnostics.current_avatar_id = new_id.clone();
+                        st.diagnostics.current_avatar_name = name;
+                    }
                     let _ = self
                         .event_tx
                         .send(OscEvent::AvatarChanged { avatar_id: new_id });
@@ -441,8 +480,25 @@ impl OscService {
                         floats,
                         binaries, leaf_count, "Updated VRChat avatar OSC parameter plan"
                     );
+                    let unnamed = {
+                        let st = self.state.read().await;
+                        let d = &st.diagnostics;
+                        (!d.current_avatar_id.is_empty() && d.current_avatar_name.is_empty())
+                            .then(|| d.current_avatar_id.clone())
+                    };
+                    let found_name = match unnamed {
+                        Some(id) => Some((lookup_name(&id).await, id)),
+                        None => None,
+                    };
+                    let driven = plan.driven_channel_ids();
                     {
                         let mut st = self.state.write().await;
+                        if let Some((name, id)) = found_name {
+                            if st.diagnostics.current_avatar_id == id {
+                                st.diagnostics.current_avatar_name = name;
+                            }
+                        }
+                        st.diagnostics.driven_channel_ids = driven;
                         st.diagnostics.matched_params = plan.params.clone();
                         st.plan = plan;
                         st.last_param_leaf_count = leaf_count;

@@ -5,6 +5,7 @@ use pico_ipc::convert::{
     profile_from_proto, profile_to_proto, region_from_proto, tuning_layer_from_proto,
 };
 use pico_ipc::proto;
+use pico_osc::avatar_configs;
 use tracing::warn;
 
 use crate::state::{driver_status_to_proto, DaemonState, ShutdownRefused};
@@ -265,22 +266,47 @@ async fn handle_set_symmetry_link(
 }
 
 async fn handle_list_avatar_bindings(state: &DaemonState) -> proto::Response {
-    let st = state.store.read().await;
-    let bindings = st
-        .avatars
-        .bindings
-        .values()
-        .map(|b| proto::AvatarBinding {
-            avatar_id: b.avatar_id.clone(),
-            profile_id: b.profile_id.clone(),
-            display_label: b.display_label.clone(),
+    let (bindings, recent_avatar_ids, allow_binary) = {
+        let st = state.store.read().await;
+        let bindings: Vec<proto::AvatarBinding> = st
+            .avatars
+            .bindings
+            .values()
+            .map(|b| proto::AvatarBinding {
+                avatar_id: b.avatar_id.clone(),
+                profile_id: b.profile_id.clone(),
+                display_label: b.display_label.clone(),
+            })
+            .collect();
+        let recent: Vec<String> = st.avatars.recent_avatar_ids.iter().cloned().collect();
+        (bindings, recent, st.settings.osc_binary_bool_enabled)
+    };
+    let mut configs = tokio::task::spawn_blocking(move || {
+        avatar_configs::vrchat_osc_dir()
+            .map(|dir| avatar_configs::scan_avatar_configs(&dir, allow_binary))
+            .unwrap_or_default()
+    })
+    .await
+    .unwrap_or_default();
+    configs.sort_by_key(|c| {
+        recent_avatar_ids
+            .iter()
+            .position(|id| id == &c.id)
+            .unwrap_or(usize::MAX)
+    });
+    let known_avatars = configs
+        .into_iter()
+        .map(|c| proto::KnownAvatar {
+            id: c.id,
+            name: c.name,
+            face_param_count: c.face_param_count,
         })
         .collect();
-    let recent_avatar_ids = st.avatars.recent_avatar_ids.iter().cloned().collect();
     ok_response(proto::response::Payload::AvatarBindingList(
         proto::AvatarBindingList {
             bindings,
             recent_avatar_ids,
+            known_avatars,
         },
     ))
 }

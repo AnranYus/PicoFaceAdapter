@@ -323,6 +323,35 @@ impl UeFrame {
         Some(val)
     }
 
+    pub fn vrcft_param_sources(param_name: &str) -> Vec<UnifiedExpression> {
+        const BASELINES: [f32; 3] = [0.0, 0.2, 0.97];
+        let mut sources = Vec::new();
+        for spec in UE_SPECS.iter() {
+            let Some(ch) = UnifiedExpression::from_id(spec.id) else {
+                continue;
+            };
+            let probes: &[f32] = if spec.bipolar { &[0.6, -0.6] } else { &[0.6] };
+            let affects = BASELINES.iter().any(|&base| {
+                let mut frame = UeFrame {
+                    values: [base; UE_COUNT],
+                };
+                let Some(reference) = frame.eval_vrcft_param(param_name) else {
+                    return false;
+                };
+                probes.iter().any(|&probe| {
+                    frame.set(ch, probe);
+                    frame
+                        .eval_vrcft_param(param_name)
+                        .is_some_and(|v| (v - reference).abs() > 1e-6)
+                })
+            });
+            if affects {
+                sources.push(ch);
+            }
+        }
+        sources
+    }
+
     pub fn is_vrcft_param_signed(param_name: &str) -> bool {
         matches!(
             param_name,

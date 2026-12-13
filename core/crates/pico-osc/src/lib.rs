@@ -1,3 +1,4 @@
+pub mod avatar_configs;
 pub mod avatar_plan;
 pub mod oscquery;
 pub mod service;

@@ -177,6 +177,8 @@ message DaemonStatus {
   uint32 matched_float_params = 43;
   uint32 matched_binary_params = 44;
   float osc_tx_hz = 45;
+  repeated uint32 driven_channel_ids = 46;
+  string current_avatar_name = 47;
 
   string active_profile_id = 50;
   string active_profile_name = 51;
@@ -340,9 +342,16 @@ message AvatarBinding {
   string display_label = 3;
 }
 
+message KnownAvatar {
+  string id = 1;
+  string name = 2;
+  uint32 face_param_count = 3;
+}
+
 message AvatarBindingList {
   repeated AvatarBinding bindings = 1;
   repeated string recent_avatar_ids = 2;
+  repeated KnownAvatar known_avatars = 3;
 }
 
 message ListAvatarBindingsReq {}

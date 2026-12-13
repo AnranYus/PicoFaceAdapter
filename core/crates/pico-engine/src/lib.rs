@@ -220,4 +220,28 @@ mod tests {
         assert!((ue.eval_vrcft_param("EyeLidExpandedLeft").unwrap() - 0.85).abs() < 1e-6);
         assert!((ue.eval_vrcft_param("JawX").unwrap() - 0.5).abs() < 1e-6);
     }
+
+    #[test]
+    fn vrcft_param_sources_cover_composites() {
+        use crate::ue::UeFrame;
+
+        assert_eq!(UeFrame::vrcft_param_sources("JawOpen"), vec![U::JawOpen]);
+        assert_eq!(
+            UeFrame::vrcft_param_sources("BrowExpressionLeft"),
+            vec![U::BrowInnerUpLeft, U::BrowOuterUpLeft, U::BrowLowererLeft]
+        );
+        assert_eq!(
+            UeFrame::vrcft_param_sources("EyeLidExpandedSqueezeRight"),
+            vec![U::EyeClosedRight, U::EyeWideRight, U::EyeSquintRight]
+        );
+        assert_eq!(
+            UeFrame::vrcft_param_sources("EyeX"),
+            vec![U::EyeLeftX, U::EyeRightX]
+        );
+        assert_eq!(
+            UeFrame::vrcft_param_sources("CheekPuffSuck"),
+            vec![U::CheekPuffLeft, U::CheekPuffRight]
+        );
+        assert!(UeFrame::vrcft_param_sources("UnrelatedAvatarParam").is_empty());
+    }
 }
