@@ -1,10 +1,21 @@
 # PICO Face Adapter
 
-**PICO Face Adapter** 是 Windows 上的面部与眼动追踪适配程序，面向 **PICO Connect (v20.6.7+)**：
+> 专为 **PICO Space Pro** 打造的 Windows **面捕调参软件**（面向 PICO Connect v20.6.7+），支持**同时向 VRChat（VRC）输出眼动追踪（眼追）、面部表情和瞳孔信息**。
 
-- 采集面部追踪、原生 3D 眼动、毫米级瞳孔直径与瞳距（IPD）；
-- **独立于 VRCFaceTracking (VRCFT)** 运行；
-- 直接输出兼容 VRCFT Unified Expressions v2 的 VRChat OSC 参数。
+**PICO Face Adapter** 集数据采集、实时可视化调参与 OSC 输出于一体，可将 PICO Space Pro 的眼追、面部追踪与毫米级瞳孔信息经精细调参后同步输出到 VRChat。
+
+---
+
+## 核心特性
+
+- **同时向 VRChat 输出眼追、面部与瞳孔信息**：
+  - 90 Hz 同步采集面部表情与口型（52 个 Blendshape + 20 个 Viseme）、原生 3D 眼动、毫米级瞳孔直径及瞳距（IPD）；
+  - 通过 OSCQuery 自动发现 VRChat，直接输出兼容 **VRCFT Unified Expressions v2** 的 **Float** 与 **Binary-Encoded Bool** 参数，并可选同步输出 VRChat 原生眼动（`/tracking/eye/*`）。
+- **专业面捕调参管线**：
+  - **三层面部调参（全局 → 区域 → 单通道）**：覆盖眼、眉、颊、鼻、口、下颌、舌 7 个区域与全部独立通道，支持死区、传递曲线（Linear / Gamma / S-Curve）、增益偏移、限幅、One-Euro 平滑与左右对称联动，所有参数热更新即时生效；
+  - **眼动与瞳孔专项调校**：支持视线零点校准、左右眼独立/软联动/硬联动与汇聚增益、眨眼注视冻结、眼睑融合权重，以及瞳孔直径的自适应区间、手动毫米区间标定与固定值/缩放偏置映射；
+  - **多预设与 Avatar 自动切换**：支持为不同模型保存独立调参预设，监听 `/avatar/change` 按 VRChat Avatar ID 自动切换。
+- **后台常驻、轻量运行**：核心常驻系统托盘，控制面板按需打开或关闭，不影响追踪与 OSC 输出。
 
 ---
 
